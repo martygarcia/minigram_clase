@@ -1,0 +1,43 @@
+services:
+  # monolito:
+  #   image: monolito:1
+  #   container_name: monolito
+  #   ports:
+  #     - "3000:3000"
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: backend
+    ports:
+      - "3000:3000"
+
+    environment:
+      - PGHOST=bbdd
+      - PGPORT=5432
+      - PGDATABASE=monolito
+      - PGUSER=usuario
+      - PGPASSWORD=a
+
+    networks:
+      - "dos_capas_networks"
+    depends_on:
+      - bbdd
+
+  bbdd:
+    image: postgres:18.6-alpine3.24
+    container_name: bbdd
+    environment:
+      - POSTGRES_DB=monolito
+      - POSTGRES_USER=usuario
+      - POSTGRES_PASSWORD=a
+    volumes:
+      - ./bbdd/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql
+      - ./bbdd/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql
+    networks:
+      - "dos_capas_networks"
+
+networks:
+  dos_capas_networks:
+    driver: bridge

@@ -1,0 +1,20 @@
+# Excluir carpeta tres_capas
+tres_capas/
+
+# Dependencias
+node_modules/
+
+# Bases de datos
+*.db
+*.db-wal
+*.db-shm
+
+# Uploads generados
+uploads/
+
+# Logs
+*.log
+server.log
+
+# Archivos temporales
+*.tmp

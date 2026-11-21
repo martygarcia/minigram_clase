@@ -1,0 +1,79 @@
+<li>
+    <p><strong>Usuario:</strong> <%= post.username %></p>
+    <p><strong>Descripcion:</strong> <%= post.caption %></p>
+    <img src="/uploads/<%= post.image_filename %>" alt="Imagen del post" width="200">
+    <% if (locals.user === post.username) { %>
+        <form action="/post/delete-post/<%= post.id %>" method="GET" enctype="multipart/form-data">
+            <button>Delete</button>
+        </form> 
+    <% } else { %>
+        <p>No es tu post</p>
+    <% } %> 
+
+    <form action="/like/switch-like/<%= post.id %>" method="GET" enctype="multipart/form-data">
+        <button>Like</button>
+    </form> 
+
+    <p><strong>Me gusta:</strong> <span id="like-count-<%= post.id %>"></span></p>
+
+    <p>----------------------------</p>
+
+    <form action="/comment/create-comment/<%= post.id %>" method="POST">
+        <input type="text" name="content" placeholder="Escribe un comentario..." required>
+        <button>Comentar</button>
+    </form>
+
+    <p>---------------------------------------</p>
+    <p>Comentarios:</p>
+    <p>---------------------------------------</p>
+
+    <div id="comments-<%= post.id %>"></div>
+
+
+    <script>
+        async function fetchLikeCount() {
+            const response = await fetch('/like/count/<%= post.id %>', { headers: { Accept: 'application/json' } });
+            const data = await response.json();
+            document.getElementById('like-count-<%= post.id %>').textContent = data.count;
+        }
+
+        fetchLikeCount();
+
+        async function fetchDoILike() {
+            const response = await fetch('/like/doILike/<%= post.id %>', { headers: { Accept: 'application/json' } });
+            const data = await response.json();
+            if (data.liked) {
+                document.querySelector('form[action="/like/switch-like/<%= post.id %>"] button').textContent = 'Unlike';
+            }
+        }
+        fetchDoILike();
+
+        async function fetchComments() {
+            const response = await fetch('/comment/list/<%= post.id %>', { headers: { Accept: 'application/json' } });
+            const data = await response.json();
+            const commentsContainer = document.getElementById('comments-<%= post.id %>');
+            commentsContainer.innerHTML = '';
+            data.comments.forEach(comment => {
+                const commentElement = document.createElement('div');
+                commentElement.textContent = `${comment.username}: ${comment.content}`;
+
+                if (comment.isOwner) {
+                    const deleteForm = document.createElement('form');
+                    deleteForm.action = `/comment/delete-comment/${comment.id}`;
+                    deleteForm.method = 'GET';
+
+                    const deleteButton = document.createElement('button');
+                    deleteButton.textContent = 'Eliminar comentario';
+
+                    deleteForm.appendChild(deleteButton);
+                    commentElement.appendChild(deleteForm);
+                }
+
+                commentsContainer.appendChild(commentElement);
+            });
+        }  
+        fetchComments();
+    </script>
+    
+
+    <p><%= post.id %></p>

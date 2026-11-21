@@ -1,0 +1,11 @@
+<%- include('../partials/main') %>
+
+    <h1>Feed</h1>
+
+    <ul>
+        <% posts.forEach(function(post) { %>
+            <%- include('post/post', { post: post }) %>
+        <% }); %>
+    </ul>
+
+<%- include('../partials/footer') %>

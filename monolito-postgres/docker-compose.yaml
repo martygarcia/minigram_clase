@@ -1,0 +1,8 @@
+services:
+  monolito:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: monolito
+    ports:
+      - "3000:3000"
