@@ -116,4 +116,3 @@ monolito-postgres/
 
 Las contribuciones son bienvenidas. Abre un issue o un pull request para mejoras.
 
-## 📄 Licencia
